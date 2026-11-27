@@ -4,7 +4,7 @@
     {
       "name": "JsonPacket",
       "fields": [
-        { "name": "id", "type": "cint" }
+        { "name": "id", "type": "CInt" }
       ]
     }
   ]

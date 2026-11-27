@@ -1,6 +1,6 @@
 package org.fz.nettyx.starter.config;
 
-import org.fz.nettyx.serializer.schema.SchemaRegistry;
+import org.fz.nettyx.serializer.schema.SchemaContext;
 import org.fz.nettyx.starter.annotation.EnableSchemaScan;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.config.BeanDefinition;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Creates the shared NettyX schema registry declared by {@link EnableSchemaScan}.
+ * Creates the shared NettyX schema context declared by {@link EnableSchemaScan}.
  *
  * @author fengbinbin
  * @version 1.0
@@ -59,11 +59,11 @@ public class SchemaSerializerConfiguration implements ImportBeanDefinitionRegist
         }
 
         List<String> locations = new ArrayList<>();
-        RootBeanDefinition beanDefinition = new RootBeanDefinition(SchemaRegistry.class);
+        RootBeanDefinition beanDefinition = new RootBeanDefinition(SchemaContext.class);
         beanDefinition.setAttribute(LOCATIONS_ATTRIBUTE, locations);
         beanDefinition.setRole(BeanDefinition.ROLE_APPLICATION);
         beanDefinition.setInstanceSupplier(
-                () -> SchemaRegistry.load(locations.toArray(String[]::new)));
+                () -> SchemaContext.load(locations.toArray(String[]::new)));
         registry.registerBeanDefinition(SCHEMA_REGISTRY_BEAN_NAME, beanDefinition);
         return locations;
     }

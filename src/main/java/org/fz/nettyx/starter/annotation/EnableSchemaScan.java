@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Enables a NettyX schema registry backed by JSON, YAML/YML, or XML schema files.
+ * Enables a NettyX schema context backed by JSON, YAML/YML, or XML schema files.
  *
  * @author fengbinbin
  * @version 1.0

@@ -2,21 +2,21 @@ package org.fz.nettyx.starter.config;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import org.fz.nettyx.serializer.basic.c.signed.cint;
+import org.fz.nettyx.serializer.basic.c.signed.CInt;
 import org.fz.nettyx.serializer.struct.StructContext;
 import org.fz.nettyx.serializer.struct.StructSerializer;
 import org.fz.nettyx.serializer.struct.annotation.Struct;
 import org.fz.nettyx.starter.annotation.EnableStructScan;
+import org.fz.nettyx.starter.annotation.ExplicitScanStruct;
 import org.junit.Test;
 import org.springframework.beans.factory.BeanDefinitionStoreException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.type.AnnotationMetadata;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 public class StructSerializerConfigurationTest {
 
@@ -24,32 +24,21 @@ public class StructSerializerConfigurationTest {
     public void usesConfiguredScanBasePackages() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(ExplicitPackagesApplication.class)) {
-            StructContext structContext = context.getBean(StructContext.class);
+            context.getBean("structSerializer", StructContext.class);
 
-            assertArrayEquals(new String[]{ "org.fz.nettyx.starter.annotation" },
-                              structContext.getBasePackages());
-            assertTrue(context.containsBean("structSerializer"));
+            assertNotNull(StructContext.getStructDefinition(ExplicitScanStruct.class));
         }
     }
 
     @Test
-    public void defaultsToImportingClassPackage() {
-        try (AnnotationConfigApplicationContext context =
-                     new AnnotationConfigApplicationContext(DefaultPackageApplication.class)) {
-            StructContext structContext = context.getBean(StructContext.class);
-
-            assertArrayEquals(new String[]{ "org.fz.nettyx.starter.config" },
-                              structContext.getBasePackages());
-        }
-    }
-
-    @Test
-    public void serializesAndDeserializesStructValues() {
+    public void scansImportingClassPackageAndRoundTripsStruct() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(DefaultPackageApplication.class)) {
             context.getBean(StructContext.class);
+            assertNotNull(StructContext.getStructDefinition(Packet.class));
+
             Packet packet = new Packet();
-            packet.setId(new cint(42));
+            packet.setId(new CInt(42));
             ByteBuf buffer = Unpooled.buffer();
             try {
                 StructSerializer.toByteBuf(packet, buffer);
@@ -86,16 +75,16 @@ public class StructSerializerConfigurationTest {
 
     @Struct(endian = Struct.Endian.BE)
     public static class Packet {
-        private cint id;
+        private CInt id;
 
         public Packet() {
         }
 
-        public cint getId() {
+        public CInt getId() {
             return id;
         }
 
-        public void setId(cint id) {
+        public void setId(CInt id) {
             this.id = id;
         }
     }

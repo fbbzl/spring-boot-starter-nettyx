@@ -2,7 +2,7 @@ package org.fz.nettyx.starter.config;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import org.fz.nettyx.serializer.schema.SchemaRegistry;
+import org.fz.nettyx.serializer.schema.SchemaContext;
 import org.fz.nettyx.serializer.schema.SchemaSerializer;
 import org.fz.nettyx.starter.annotation.EnableSchemaScan;
 import org.junit.Test;
@@ -25,11 +25,11 @@ public class SchemaSerializerConfigurationTest {
     public void loadsJsonYamlAndXmlSchemasIntoSpringContext() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(TestApplication.class)) {
-            SchemaRegistry registry = context.getBean(SchemaRegistry.class);
+            SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertNotNull(registry.require("json.JsonPacket"));
-            assertNotNull(registry.require("yaml.YamlPacket"));
-            assertNotNull(registry.require("xml.XmlPacket"));
+            assertNotNull(schemaContext.require("json.JsonPacket"));
+            assertNotNull(schemaContext.require("yaml.YamlPacket"));
+            assertNotNull(schemaContext.require("xml.XmlPacket"));
         }
     }
 
@@ -38,10 +38,10 @@ public class SchemaSerializerConfigurationTest {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(JsonSchemaApplication.class,
                                                             XmlSchemaApplication.class)) {
-            SchemaRegistry registry = context.getBean(SchemaRegistry.class);
+            SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertNotNull(registry.require("json.JsonPacket"));
-            assertNotNull(registry.require("xml.XmlPacket"));
+            assertNotNull(schemaContext.require("json.JsonPacket"));
+            assertNotNull(schemaContext.require("xml.XmlPacket"));
         }
     }
 
@@ -49,11 +49,11 @@ public class SchemaSerializerConfigurationTest {
     public void roundTripsJsonYamlAndXmlPayloads() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(TestApplication.class)) {
-            SchemaRegistry registry = context.getBean(SchemaRegistry.class);
+            SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertRoundTrip(registry, "json.JsonPacket");
-            assertRoundTrip(registry, "yaml.YamlPacket");
-            assertRoundTrip(registry, "xml.XmlPacket");
+            assertRoundTrip(schemaContext, "json.JsonPacket");
+            assertRoundTrip(schemaContext, "yaml.YamlPacket");
+            assertRoundTrip(schemaContext, "xml.XmlPacket");
         }
     }
 
@@ -87,11 +87,11 @@ public class SchemaSerializerConfigurationTest {
                              new DefaultListableBeanFactory()));
     }
 
-    private static void assertRoundTrip(SchemaRegistry registry, String schemaName) {
+    private static void assertRoundTrip(SchemaContext schemaContext, String schemaName) {
         ByteBuf buffer = Unpooled.buffer();
         try {
-            SchemaSerializer.toByteBuf(registry, schemaName, Map.of("id", 42), buffer);
-            assertEquals(Map.of("id", 42), SchemaSerializer.toStruct(registry, schemaName, buffer));
+            SchemaSerializer.toByteBuf(schemaContext, schemaName, Map.of("id", 42), buffer);
+            assertEquals(Map.of("id", 42), SchemaSerializer.toMap(schemaContext, schemaName, buffer));
             assertEquals(0, buffer.readableBytes());
         } finally {
             buffer.release();

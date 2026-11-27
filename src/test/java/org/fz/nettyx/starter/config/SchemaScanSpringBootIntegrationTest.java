@@ -1,6 +1,6 @@
 package org.fz.nettyx.starter.config;
 
-import org.fz.nettyx.serializer.schema.SchemaRegistry;
+import org.fz.nettyx.serializer.schema.SchemaContext;
 import org.fz.nettyx.starter.annotation.EnableSchemaScan;
 import org.junit.Test;
 import org.springframework.boot.SpringBootConfiguration;
@@ -15,17 +15,17 @@ import static org.junit.Assert.assertNotNull;
 public class SchemaScanSpringBootIntegrationTest {
 
     @Test
-    public void exposesOneRegistryContainingEverySupportedSchemaFormat() {
+    public void exposesOneSchemaContextContainingEverySupportedSchemaFormat() {
         try (ConfigurableApplicationContext context = new SpringApplicationBuilder(TestApplication.class)
                 .web(WebApplicationType.NONE)
                 .properties("spring.main.banner-mode=off")
                 .run()) {
-            assertEquals(1, context.getBeansOfType(SchemaRegistry.class).size());
+            assertEquals(1, context.getBeansOfType(SchemaContext.class).size());
 
-            SchemaRegistry registry = context.getBean(SchemaRegistry.class);
-            assertNotNull(registry.require("json.JsonPacket"));
-            assertNotNull(registry.require("yaml.YamlPacket"));
-            assertNotNull(registry.require("xml.XmlPacket"));
+            SchemaContext schemaContext = context.getBean("schemaRegistry", SchemaContext.class);
+            assertNotNull(schemaContext.require("json.JsonPacket"));
+            assertNotNull(schemaContext.require("yaml.YamlPacket"));
+            assertNotNull(schemaContext.require("xml.XmlPacket"));
         }
     }
 
