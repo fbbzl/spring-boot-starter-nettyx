@@ -4,11 +4,7 @@ Registers NettyX struct and schema serialization contexts as Spring beans.
 
 ```java
 @EnableStructScan(scanBasePackages = "org.nettyx.test")
-@EnableSchemaScan(locations = {
-        "nettyx/device.json",
-        "nettyx/geo.yml",
-        "nettyx/message.xml"
-})
+@EnableSchemaScan(locations = "nettyx/device.xml")
 @SpringBootApplication
 public class NettyxDemoApplication {
 
@@ -20,49 +16,20 @@ public class NettyxDemoApplication {
 ```
 
 `@EnableStructScan` registers a `StructContext` bean. `@EnableSchemaScan` registers a
-`SchemaContext` bean and accepts JSON, YAML/YML, and XML schema locations supported by
-NettyX. Locations may be classpath resources, `classpath:` prefixed resources, or file paths.
+`SchemaContext` bean and accepts XML schema locations supported by NettyX. Locations may be
+classpath resources, `classpath:` prefixed resources, or file paths.
 
 ## Schema usage
 
 Place the schema files under `src/main/resources/nettyx`.
 
-`device.json`:
-
-```json
-{
-  "namespace": "device",
-  "structs": [
-    {
-      "name": "Device",
-      "fields": [
-        { "name": "id", "type": "CInt" }
-      ]
-    }
-  ]
-}
-```
-
-`geo.yml`:
-
-```yaml
-namespace: geo
-structs:
-  - name: GpsPoint
-    fields:
-      - name: latitude
-        type: CDouble
-      - name: longitude
-        type: CDouble
-```
-
-`message.xml`:
+`device.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<structs namespace="message">
-    <struct name="Message">
-        <field name="code" type="CInt"/>
+<structs namespace="device">
+    <struct name="Device">
+        <int32_t name="id"/>
     </struct>
 </structs>
 ```

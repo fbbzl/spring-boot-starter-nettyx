@@ -2,6 +2,7 @@ package org.fz.nettyx.starter.config;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import org.fz.nettyx.exception.StructDefinitionException;
 import org.fz.nettyx.serializer.schema.SchemaContext;
 import org.fz.nettyx.serializer.schema.SchemaSerializer;
 import org.fz.nettyx.starter.annotation.EnableSchemaScan;
@@ -13,46 +14,43 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.type.AnnotationMetadata;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 public class SchemaSerializerConfigurationTest {
 
     @Test
-    public void loadsJsonYamlAndXmlSchemasIntoSpringContext() {
+    public void loadsXmlSchemasIntoSpringContext() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(TestApplication.class)) {
             SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertNotNull(schemaContext.require("json.JsonPacket"));
-            assertNotNull(schemaContext.require("yaml.YamlPacket"));
             assertNotNull(schemaContext.require("xml.XmlPacket"));
         }
     }
 
     @Test
-    public void combinesLocationsDeclaredByMultipleConfigurationClasses() {
+    public void acceptsRepeatedXmlLocationDeclaredByMultipleConfigurationClasses() {
         try (AnnotationConfigApplicationContext context =
-                     new AnnotationConfigApplicationContext(JsonSchemaApplication.class,
+                     new AnnotationConfigApplicationContext(TestApplication.class,
                                                             XmlSchemaApplication.class)) {
             SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertNotNull(schemaContext.require("json.JsonPacket"));
             assertNotNull(schemaContext.require("xml.XmlPacket"));
         }
     }
 
     @Test
-    public void roundTripsJsonYamlAndXmlPayloads() {
+    public void roundTripsXmlPayloads() {
         try (AnnotationConfigApplicationContext context =
                      new AnnotationConfigApplicationContext(TestApplication.class)) {
             SchemaContext schemaContext = context.getBean(SchemaContext.class);
 
-            assertRoundTrip(schemaContext, "json.JsonPacket");
-            assertRoundTrip(schemaContext, "yaml.YamlPacket");
             assertRoundTrip(schemaContext, "xml.XmlPacket");
         }
     }
@@ -61,7 +59,7 @@ public class SchemaSerializerConfigurationTest {
     public void ignoresDuplicateSchemaLocations() {
         DefaultListableBeanFactory registry = new DefaultListableBeanFactory();
         SchemaSerializerConfiguration registrar = new SchemaSerializerConfiguration();
-        AnnotationMetadata metadata = AnnotationMetadata.introspect(JsonSchemaApplication.class);
+        AnnotationMetadata metadata = AnnotationMetadata.introspect(XmlSchemaApplication.class);
 
         registrar.registerBeanDefinitions(metadata, registry);
         registrar.registerBeanDefinitions(metadata, registry);
@@ -76,7 +74,16 @@ public class SchemaSerializerConfigurationTest {
 
         assertThrows(BeanDefinitionStoreException.class,
                      () -> new SchemaSerializerConfiguration().registerBeanDefinitions(
-                             AnnotationMetadata.introspect(JsonSchemaApplication.class), registry));
+                             AnnotationMetadata.introspect(XmlSchemaApplication.class), registry));
+    }
+
+    @Test
+    public void rejectsJsonAndYamlSchemaLocations() {
+        for (String location : List.of("schemas/device.json", "schemas/device.yml")) {
+            StructDefinitionException failure = assertThrows(
+                    StructDefinitionException.class, () -> SchemaContext.load(location));
+            assertTrue(failure.getMessage().contains("only XML schema definitions are supported"));
+        }
     }
 
     @Test
@@ -99,17 +106,8 @@ public class SchemaSerializerConfigurationTest {
     }
 
     @Configuration(proxyBeanMethods = false)
-    @EnableSchemaScan(locations = {
-            "schemas/device.json",
-            "schemas/device.yml",
-            "schemas/device.xml"
-    })
+    @EnableSchemaScan(locations = "schemas/device.xml")
     static class TestApplication {
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    @EnableSchemaScan(locations = "schemas/device.json")
-    static class JsonSchemaApplication {
     }
 
     @Configuration(proxyBeanMethods = false)
