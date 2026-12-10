@@ -2,7 +2,7 @@ package org.fz.nettyx.starter.config;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import org.fz.nettyx.serializer.basic.c.signed.CInt;
+import org.fz.nettyx.serializer.struct.basic.c.signed.CInt;
 import org.fz.nettyx.serializer.struct.StructContext;
 import org.fz.nettyx.serializer.struct.StructSerializer;
 import org.fz.nettyx.serializer.struct.annotation.Struct;

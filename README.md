@@ -5,9 +5,8 @@ Registers NettyX struct and schema serialization contexts as Spring beans.
 ```java
 @EnableStructScan(scanBasePackages = "org.nettyx.test")
 @EnableSchemaScan(locations = {
-        "nettyx/device.json",
-        "nettyx/geo.yml",
-        "nettyx/message.xml"
+        "nettyx/types.xml",
+        "nettyx/device.xml"
 })
 @SpringBootApplication
 public class NettyxDemoApplication {
@@ -20,50 +19,32 @@ public class NettyxDemoApplication {
 ```
 
 `@EnableStructScan` registers a `StructContext` bean. `@EnableSchemaScan` registers a
-`SchemaContext` bean and accepts JSON, YAML/YML, and XML schema locations supported by
-NettyX. Locations may be classpath resources, `classpath:` prefixed resources, or file paths.
+`SchemaContext` bean and accepts XML schema locations supported by NettyX. Locations may be
+classpath resources, `classpath:` prefixed resources, or file paths.
 
 ## Schema usage
 
-Place the schema files under `src/main/resources/nettyx`.
+Place the schema files under `src/main/resources/nettyx`. NettyX loads every `<types>`
+document before it parses any `<structs>` document, so the locations can be listed in either
+order. A schema context keeps these type definitions local to that load.
 
-`device.json`:
-
-```json
-{
-  "namespace": "device",
-  "structs": [
-    {
-      "name": "Device",
-      "fields": [
-        { "name": "id", "type": "CInt" }
-      ]
-    }
-  ]
-}
-```
-
-`geo.yml`:
-
-```yaml
-namespace: geo
-structs:
-  - name: GpsPoint
-    fields:
-      - name: latitude
-        type: CDouble
-      - name: longitude
-        type: CDouble
-```
-
-`message.xml`:
+`types.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<structs namespace="message">
-    <struct name="Message">
-        <field name="code" type="CInt"/>
-    </struct>
+<types>
+    <uint24_t type="integer" length="3" signed="false"/>
+</types>
+```
+
+`device.xml`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<structs namespace="device">
+    <Device>
+        <uint24_t name="id"/>
+    </Device>
 </structs>
 ```
 

@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Enables a NettyX schema context backed by JSON, YAML/YML, or XML schema files.
+ * Enables a NettyX schema context backed by XML schema files.
  *
  * @author fengbinbin
  * @version 1.0
@@ -23,7 +23,7 @@ import java.lang.annotation.Target;
 public @interface EnableSchemaScan {
 
     /**
-     * Schema locations accepted by NettyX, including classpath resources and file paths.
+     * XML schema locations accepted by NettyX, including classpath resources and file paths.
      *
      * @return schema locations to load
      */
