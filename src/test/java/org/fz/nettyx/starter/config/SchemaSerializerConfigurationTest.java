@@ -56,6 +56,18 @@ public class SchemaSerializerConfigurationTest {
     }
 
     @Test
+    public void loadsTypesBeforeStructuresAcrossConfigurationClasses() {
+        try (AnnotationConfigApplicationContext context =
+                     new AnnotationConfigApplicationContext(CustomSchemaApplication.class,
+                                                            CustomTypeApplication.class)) {
+            SchemaContext schemaContext = context.getBean(SchemaContext.class);
+
+            assertEquals(3, schemaContext.fixedSizeOf(schemaContext.require("custom.Packet")));
+            assertRoundTrip(schemaContext, "custom.Packet");
+        }
+    }
+
+    @Test
     public void ignoresDuplicateSchemaLocations() {
         DefaultListableBeanFactory registry = new DefaultListableBeanFactory();
         SchemaSerializerConfiguration registrar = new SchemaSerializerConfiguration();
@@ -113,6 +125,16 @@ public class SchemaSerializerConfigurationTest {
     @Configuration(proxyBeanMethods = false)
     @EnableSchemaScan(locations = "schemas/device.xml")
     static class XmlSchemaApplication {
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @EnableSchemaScan(locations = "schemas/custom.xml")
+    static class CustomSchemaApplication {
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @EnableSchemaScan(locations = "schemas/types.xml")
+    static class CustomTypeApplication {
     }
 
     static class WithoutAnnotation {

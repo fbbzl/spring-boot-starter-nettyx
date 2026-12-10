@@ -4,7 +4,10 @@ Registers NettyX struct and schema serialization contexts as Spring beans.
 
 ```java
 @EnableStructScan(scanBasePackages = "org.nettyx.test")
-@EnableSchemaScan(locations = "nettyx/device.xml")
+@EnableSchemaScan(locations = {
+        "nettyx/types.xml",
+        "nettyx/device.xml"
+})
 @SpringBootApplication
 public class NettyxDemoApplication {
 
@@ -21,16 +24,27 @@ classpath resources, `classpath:` prefixed resources, or file paths.
 
 ## Schema usage
 
-Place the schema files under `src/main/resources/nettyx`.
+Place the schema files under `src/main/resources/nettyx`. NettyX loads every `<types>`
+document before it parses any `<structs>` document, so the locations can be listed in either
+order. A schema context keeps these type definitions local to that load.
+
+`types.xml`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<types>
+    <uint24_t type="integer" length="3" signed="false"/>
+</types>
+```
 
 `device.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <structs namespace="device">
-    <struct name="Device">
-        <int32_t name="id"/>
-    </struct>
+    <Device>
+        <uint24_t name="id"/>
+    </Device>
 </structs>
 ```
 
