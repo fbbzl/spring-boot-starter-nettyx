@@ -2,6 +2,24 @@
 
 Registers NettyX struct and schema serialization contexts as Spring beans.
 
+## Install
+
+The version combines the NettyX version and the Spring Boot version, separated by an underscore.
+
+```xml
+<dependency>
+    <groupId>io.github.fbbzl</groupId>
+    <artifactId>spring-boot-starter-nettyx</artifactId>
+    <version>3.6.0_4.1.3</version>
+</dependency>
+```
+
+```groovy
+implementation 'io.github.fbbzl:spring-boot-starter-nettyx:3.6.0_4.1.3'
+```
+
+## Configuration
+
 ```java
 @EnableStructScan(scanBasePackages = "org.nettyx.test")
 @EnableSchemaScan(locations = {
